@@ -1,3 +1,4 @@
+
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import "./App.css";
@@ -13,6 +14,7 @@ const initialInstruments = [
 ];
 
 const initialBalance = 10000;
+const STORAGE_KEY = "fx-terminal-demo-state-v1";
 
 const tabs = [
   { id: "Quotes", label: "Quotes", icon: "quotes" },
@@ -21,6 +23,13 @@ const tabs = [
   { id: "History", label: "History", icon: "history" },
   { id: "Settings", label: "Settings", icon: "settings" },
 ];
+
+const volumeOptions = [
+  "0.01", "0.02", "0.03", "0.05", "0.10", "0.20",
+  "0.30", "0.50", "1.00", "2.00", "5.00", "10.00",
+];
+
+const timeframes = ["M1", "M5", "M15", "M30", "H1", "H4", "D1", "W1", "MN"];
 
 function Icon({ name, size = 22 }) {
   const common = {
@@ -95,18 +104,9 @@ function Icon({ name, size = 22 }) {
         <path d="M12 7v5l3 2" />
       </>
     ),
-
-    // Revised bank-card icon.
     wallet: (
       <>
-        <rect
-          x="2"
-          y="5"
-          width="20"
-          height="14"
-          rx="1.6"
-          strokeWidth="2.07"
-        />
+        <rect x="2" y="5" width="20" height="14" rx="1.6" strokeWidth="2.07" />
         <path d="M2 9.2h20" strokeWidth="2.07" />
         <circle cx="6" cy="13.12" r="1.12" fill="currentColor" stroke="none" />
         <circle cx="10" cy="13.12" r="1.12" fill="currentColor" stroke="none" />
@@ -114,7 +114,6 @@ function Icon({ name, size = 22 }) {
         <circle cx="18" cy="13.12" r="1.12" fill="currentColor" stroke="none" />
       </>
     ),
-
     historySort: (
       <>
         <path d="M7 3v18M4 6l3-3 3 3M4 18l3 3 3-3" />
@@ -285,7 +284,14 @@ function createInitialCandles(instrument) {
     const high = Math.max(open, close) + Math.random() * volatility;
     const low = Math.min(open, close) - Math.random() * volatility;
 
-    candles.push({ open, close, high, low, timestamp: Date.now() - (37 - i) * 60000 });
+    candles.push({
+      open,
+      close,
+      high,
+      low,
+      timestamp: Date.now() - (37 - i) * 60000,
+    });
+
     price = close;
   }
 
@@ -311,60 +317,79 @@ function formatHistoryDate(value) {
 
 function loadSavedState() {
   try {
-    const saved = window.localStorage.getItem("fx-terminal-demo-state-v1");
+    const saved = window.localStorage.getItem(STORAGE_KEY);
+
     if (!saved) return {};
+
     const parsed = JSON.parse(saved);
     return parsed && typeof parsed === "object" ? parsed : {};
   } catch {
     return {};
   }
 }
+
+function formatMoney(value) {
+  return Number(value).toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).replace(/,/g, "\u202F");
+}
+
 function App() {
-  const savedState = loadSavedState();
+  const [savedState] = useState(loadSavedState);
+
   const [activeTab, setActiveTab] = useState("Quotes");
+
   const [selected, setSelected] = useState(() =>
     typeof savedState.selected === "string" &&
     initialInstruments.some((item) => item.symbol === savedState.selected)
       ? savedState.selected
       : "XAUUSD"
   );
+
   const [market, setMarket] = useState(() =>
     Array.isArray(savedState.market) && savedState.market.length
       ? savedState.market
       : initialInstruments
   );
+
   const [balance, setBalance] = useState(() =>
     Number.isFinite(savedState.balance) ? savedState.balance : initialBalance
   );
+
   const [positions, setPositions] = useState(() =>
     Array.isArray(savedState.positions) ? savedState.positions : []
   );
+
   const [history, setHistory] = useState(() =>
     Array.isArray(savedState.history) ? savedState.history : []
   );
+
   const [historyView, setHistoryView] = useState("Positions");
+
   const [lots, setLots] = useState(() =>
     typeof savedState.lots === "string" ? savedState.lots : "0.10"
   );
+
   const [orderSide, setOrderSide] = useState("BUY");
   const [showOrder, setShowOrder] = useState(false);
   const [showBalanceMenu, setShowBalanceMenu] = useState(false);
   const [showPositionMenu, setShowPositionMenu] = useState(false);
+
   const [timeframe, setTimeframe] = useState("M1");
   const [chartZoom, setChartZoom] = useState(1);
-  const chartScaleDragRef = useRef(null);
   const [chartOffset, setChartOffset] = useState(0);
   const [chartPriceShift, setChartPriceShift] = useState(0);
-  const chartPanRef = useRef(null);
-  const chartPointersRef = useRef(new Map());
-  const chartPinchRef = useRef(null);
   const [candleZoom, setCandleZoom] = useState(1);
+
   const [message, setMessage] = useState("");
   const [leverage, setLeverage] = useState(() =>
     typeof savedState.leverage === "string" ? savedState.leverage : "1:100"
   );
+
   const [search, setSearch] = useState("");
   const [showInstrumentActions, setShowInstrumentActions] = useState(false);
+
   const [goldFeed, setGoldFeed] = useState({
     status: "connecting",
     reference: null,
@@ -373,14 +398,32 @@ function App() {
     error: null,
   });
 
+  const chartScaleDragRef = useRef(null);
+  const chartPanRef = useRef(null);
+  const chartPointersRef = useRef(new Map());
+  const chartPinchRef = useRef(null);
+
+  const marketRef = useRef(market);
+  const tickRef = useRef(0);
+  const messageTimer = useRef(null);
+
+  const goldReferenceRef = useRef(null);
+  const goldSessionStartRef = useRef(null);
+  const simulatedGoldPriceRef = useRef(null);
+  const goldInitializedRef = useRef(false);
+
   const [candlesBySymbol, setCandlesBySymbol] = useState(() => {
-    if (savedState.candlesBySymbol && typeof savedState.candlesBySymbol === "object") {
-      const result = { ...savedState.candlesBySymbol };
+    const savedCandles = savedState.candlesBySymbol;
+
+    if (savedCandles && typeof savedCandles === "object") {
+      const result = { ...savedCandles };
 
       initialInstruments.forEach((instrument) => {
         if (!Array.isArray(result[instrument.symbol])) {
           result[instrument.symbol] =
-            instrument.symbol === "XAUUSD" ? [] : createInitialCandles(instrument);
+            instrument.symbol === "XAUUSD"
+              ? []
+              : createInitialCandles(instrument);
         }
       });
 
@@ -388,21 +431,21 @@ function App() {
     }
 
     const result = {};
+
     initialInstruments.forEach((instrument) => {
       result[instrument.symbol] =
-        instrument.symbol === "XAUUSD" ? [] : createInitialCandles(instrument);
+        instrument.symbol === "XAUUSD"
+          ? []
+          : createInitialCandles(instrument);
     });
+
     return result;
   });
 
-  const marketRef = useRef(market);
-  const tickRef = useRef(0);
-  const messageTimer = useRef(null);
-  const goldReferenceRef = useRef(null);
-  const goldSessionStartRef = useRef(null);
-  const simulatedGoldPriceRef = useRef(null);
-  const goldInitializedRef = useRef(false);
+  const selectedInstrument =
+    market.find((instrument) => instrument.symbol === selected) || market[0];
 
+  // Save demo account state.
   useEffect(() => {
     const snapshot = {
       version: 1,
@@ -419,10 +462,7 @@ function App() {
 
     const save = () => {
       try {
-        window.localStorage.setItem(
-          "fx-terminal-demo-state-v1",
-          JSON.stringify(snapshot)
-        );
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
       } catch (error) {
         console.error("Could not save demo terminal state:", error);
       }
@@ -446,10 +486,7 @@ function App() {
     leverage,
   ]);
 
-  const selectedInstrument =
-    market.find((instrument) => instrument.symbol === selected) || market[0];
-
-  // Keep non-gold instruments on their existing demo-price engine.
+  // Simulated price engine for non-gold instruments.
   useEffect(() => {
     const interval = window.setInterval(() => {
       tickRef.current += 1;
@@ -459,17 +496,24 @@ function App() {
           if (instrument.symbol === "XAUUSD") return instrument;
 
           const volatility = getVolatility(instrument.symbol);
+
           const wave =
             Math.sin(tickRef.current * 0.7 + index * 2) * 0.55 +
             Math.cos(tickRef.current * 0.31 + index) * 0.45;
+
           const movement = wave * volatility * 0.22;
+          const nextPrice = Math.max(0.00001, instrument.price + movement);
+
+          const original = initialInstruments.find(
+            (item) => item.symbol === instrument.symbol
+          );
 
           return {
             ...instrument,
-            price: Math.max(0.00001, instrument.price + movement),
-            change:
-              ((instrument.price + movement - initialInstruments[index].price) /
-                initialInstruments[index].price) * 100,
+            price: nextPrice,
+            change: original
+              ? ((nextPrice - original.price) / original.price) * 100
+              : instrument.change,
           };
         });
 
@@ -500,9 +544,11 @@ function App() {
             });
           } else {
             const last = { ...candles[candles.length - 1] };
+
             last.close = currentPrice;
             last.high = Math.max(last.high, currentPrice);
             last.low = Math.min(last.low, currentPrice);
+
             candles[candles.length - 1] = last;
           }
 
@@ -517,6 +563,7 @@ function App() {
           const current = marketRef.current.find(
             (instrument) => instrument.symbol === position.symbol
           );
+
           const currentPrice = current?.price ?? position.currentPrice;
 
           return {
@@ -554,8 +601,7 @@ function App() {
 
         if (
           data.stale === true ||
-          (data.data_state?.status &&
-            data.data_state.status !== "fresh")
+          (data.data_state?.status && data.data_state.status !== "fresh")
         ) {
           if (active) {
             setGoldFeed((previous) => ({
@@ -564,6 +610,7 @@ function App() {
               error: "XAUS reported a stale reference price",
             }));
           }
+
           return;
         }
 
@@ -594,19 +641,24 @@ function App() {
           setMarket(updated);
 
           setCandlesBySymbol((previous) => {
-            if (Array.isArray(previous.XAUUSD) && previous.XAUUSD.length > 0) {
+            if (
+              Array.isArray(previous.XAUUSD) &&
+              previous.XAUUSD.length > 0
+            ) {
               return previous;
             }
 
             return {
               ...previous,
-              XAUUSD: [{
-                open: reference,
-                close: reference,
-                high: reference,
-                low: reference,
-                timestamp: Date.now(),
-              }],
+              XAUUSD: [
+                {
+                  open: reference,
+                  close: reference,
+                  high: reference,
+                  low: reference,
+                  timestamp: Date.now(),
+                },
+              ],
             };
           });
         }
@@ -622,6 +674,7 @@ function App() {
     };
 
     fetchGoldReference();
+
     const interval = window.setInterval(fetchGoldReference, 60000);
 
     return () => {
@@ -630,7 +683,8 @@ function App() {
     };
   }, []);
 
-  // These are simulated micro-updates, not genuine broker ticks.
+  // Simulated gold micro-updates around the latest reference price.
+  // These are not genuine broker ticks.
   useEffect(() => {
     let active = true;
     let windowTimer = null;
@@ -638,6 +692,7 @@ function App() {
 
     const updateGoldTick = () => {
       const anchor = goldReferenceRef.current;
+
       if (!anchor || !goldInitializedRef.current) return;
 
       const current = simulatedGoldPriceRef.current ?? anchor;
@@ -678,18 +733,21 @@ function App() {
           });
         } else if (tickRef.current % 12 === 0) {
           const open = candles[candles.length - 1].close;
+
           candles.push({
-              open,
-              close: nextPrice,
-              high: Math.max(open, nextPrice),
-              low: Math.min(open, nextPrice),
-              timestamp: Date.now(),
-            });
+            open,
+            close: nextPrice,
+            high: Math.max(open, nextPrice),
+            low: Math.min(open, nextPrice),
+            timestamp: Date.now(),
+          });
         } else {
           const last = { ...candles[candles.length - 1] };
+
           last.close = nextPrice;
           last.high = Math.max(last.high, nextPrice);
           last.low = Math.min(last.low, nextPrice);
+
           candles[candles.length - 1] = last;
         }
 
@@ -704,6 +762,7 @@ function App() {
           const instrument = updated.find(
             (item) => item.symbol === position.symbol
           );
+
           const currentPrice = instrument?.price ?? position.currentPrice;
 
           return {
@@ -719,6 +778,7 @@ function App() {
       if (!active) return;
 
       const count = Math.random() < 0.5 ? 2 : 3;
+
       const offsets = Array.from(
         { length: count },
         () => Math.random() * 850
@@ -726,6 +786,7 @@ function App() {
 
       let index = 0;
       let previousOffset = 0;
+
       scheduledTimers = [];
 
       const scheduleNext = () => {
@@ -736,11 +797,13 @@ function App() {
             scheduleWindow,
             Math.max(0, 1000 - previousOffset)
           );
+
           return;
         }
 
         const targetOffset = offsets[index++];
         const delay = Math.max(0, targetOffset - previousOffset);
+
         previousOffset = targetOffset;
 
         const timer = window.setTimeout(() => {
@@ -762,6 +825,7 @@ function App() {
       scheduledTimers.forEach((timer) => window.clearTimeout(timer));
     };
   }, []);
+
   useEffect(() => {
     return () => window.clearTimeout(messageTimer.current);
   }, []);
@@ -773,13 +837,18 @@ function App() {
 
   const equity = balance + floating;
 
+  const leverageValue = Math.max(
+    1,
+    Number(leverage.split(":")[1]) || 100
+  );
+
   const usedMargin = positions.reduce(
     (total, position) =>
       total +
       (position.openPrice *
         getContractSize(position.symbol) *
         position.lots) /
-        Number(leverage.split(":")[1]),
+        leverageValue,
     0
   );
 
@@ -792,17 +861,22 @@ function App() {
   );
 
   const filtered = market.filter((instrument) => {
-    const matchesSearch =
-      instrument.symbol.toLowerCase().includes(search.toLowerCase()) ||
-      instrument.name.toLowerCase().includes(search.toLowerCase());
+    const query = search.toLowerCase();
 
-    return matchesSearch;
+    return (
+      instrument.symbol.toLowerCase().includes(query) ||
+      instrument.name.toLowerCase().includes(query)
+    );
   });
 
   function notify(text) {
     setMessage(text);
+
     window.clearTimeout(messageTimer.current);
-    messageTimer.current = window.setTimeout(() => setMessage(""), 2500);
+
+    messageTimer.current = window.setTimeout(() => {
+      setMessage("");
+    }, 2500);
   }
 
   function openOrder(side) {
@@ -818,17 +892,13 @@ function App() {
       return;
     }
 
-    const instrument = marketRef.current.find(
-      (item) => item.symbol === selected
-    );
-
-    if (!instrument) return;
+    if (!selectedInstrument) return;
 
     const margin =
-      (instrument.price *
-        getContractSize(instrument.symbol) *
+      (selectedInstrument.price *
+        getContractSize(selectedInstrument.symbol) *
         volume) /
-      Number(leverage.split(":")[1]);
+      leverageValue;
 
     if (margin > freeMargin) {
       notify("Not enough free margin");
@@ -837,12 +907,12 @@ function App() {
 
     const position = {
       id: Date.now(),
-      symbol: instrument.symbol,
-      name: instrument.name,
+      symbol: selectedInstrument.symbol,
+      name: selectedInstrument.name,
       type: orderSide,
       lots: volume,
-      openPrice: instrument.price,
-      currentPrice: instrument.price,
+      openPrice: selectedInstrument.price,
+      currentPrice: selectedInstrument.price,
       profit: 0,
       time: new Date().toLocaleString(),
     };
@@ -850,11 +920,11 @@ function App() {
     setPositions((previous) => [...previous, position]);
     setShowOrder(false);
     setActiveTab("Trade");
-
   }
 
   function closePosition(id) {
     const position = positions.find((item) => item.id === id);
+
     if (!position) return;
 
     const instrument = marketRef.current.find(
@@ -879,17 +949,17 @@ function App() {
     setPositions((previous) =>
       previous.filter((item) => item.id !== id)
     );
-
-
   }
 
-
   function closePositionsByResult(filter) {
-    const market = marketRef.current;
+    const currentMarket = marketRef.current;
 
     const closedPositions = positions
       .map((position) => {
-        const instrument = market.find((item) => item.symbol === position.symbol);
+        const instrument = currentMarket.find(
+          (item) => item.symbol === position.symbol
+        );
+
         const closePrice = instrument?.price ?? position.currentPrice;
         const finalProfit = calculateProfit(position, closePrice);
 
@@ -908,7 +978,6 @@ function App() {
 
     if (closedPositions.length === 0) {
       setShowPositionMenu(false);
-
       return;
     }
 
@@ -917,16 +986,20 @@ function App() {
       0
     );
 
-    const closedIds = new Set(closedPositions.map((position) => position.id));
+    const closedIds = new Set(
+      closedPositions.map((position) => position.id)
+    );
 
     setBalance((previous) => previous + totalProfit);
     setHistory((previous) => [...closedPositions, ...previous]);
+
     setPositions((previous) =>
       previous.filter((position) => !closedIds.has(position.id))
     );
 
     setShowPositionMenu(false);
-}
+  }
+
   function resetAccount() {
     setBalance(initialBalance);
     setPositions([]);
@@ -947,12 +1020,14 @@ function App() {
         <div className="mt5-quotes-header">
           <button
             className="mt5-header-button"
-            onClick={() => setShowInstrumentActions(!showInstrumentActions)}
+            onClick={() => setShowInstrumentActions((previous) => !previous)}
             aria-label="Menu"
           >
             <Icon name="quotes" size={25} />
           </button>
+
           <h1>Quotes</h1>
+
           <div className="mt5-header-placeholder" />
         </div>
 
@@ -966,6 +1041,7 @@ function App() {
             >
               Edit symbols
             </button>
+
             <button onClick={() => setShowInstrumentActions(false)}>
               Advanced view
             </button>
@@ -974,13 +1050,18 @@ function App() {
 
         <div className="mt5-search-bar">
           <Icon name="search" size={22} />
+
           <input
             placeholder="enter symbol for search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
+
           {search && (
-            <button onClick={() => setSearch("")} aria-label="Clear search">
+            <button
+              onClick={() => setSearch("")}
+              aria-label="Clear search"
+            >
               <Icon name="close" size={18} />
             </button>
           )}
@@ -1008,13 +1089,18 @@ function App() {
                   key={instrument.symbol}
                   onClick={() => selectInstrument(instrument.symbol)}
                 >
-                  <span className="mt5-table-symbol">{instrument.symbol}</span>
+                  <span className="mt5-table-symbol">
+                    {instrument.symbol}
+                  </span>
+
                   <span className={`mt5-table-price ${positive ? "price-up" : "price-down"}`}>
                     {formatPrice(bid, instrument.symbol)}
                   </span>
+
                   <span className={`mt5-table-price ${positive ? "price-up" : "price-down"}`}>
                     {formatPrice(ask, instrument.symbol)}
                   </span>
+
                   <span className={`mt5-table-change ${positive ? "price-up" : "price-down"}`}>
                     {instrument.change.toFixed(2)}%
                   </span>
@@ -1029,11 +1115,11 @@ function App() {
         </div>
 
         <div className="market-data-note">
-          XAUUSD XAUS: {goldFeed.status} Ãƒâ€šÃ‚Â· Reference:{" "}
+          XAUUSD XAUS: {goldFeed.status} · Reference:{" "}
           {goldFeed.reference
             ? formatPrice(goldFeed.reference, "XAUUSD")
             : "waiting"}{" "}
-          Ãƒâ€šÃ‚Â· Simulated ticks: 2ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“3/sec Ãƒâ€šÃ‚Â· Other symbols: demo data
+          · Simulated ticks: 2–3/sec · Other symbols: demo data
         </div>
       </div>
     );
@@ -1041,26 +1127,51 @@ function App() {
 
   function renderChart() {
     const allCandles = candlesBySymbol[selected] || [];
-    const visibleCount = Math.max(12, Math.min(114, Math.round(38 / candleZoom)));
+
+    const visibleCount = Math.max(
+      12,
+      Math.min(114, Math.round(38 / candleZoom))
+    );
+
     const candleStep = 342 / visibleCount;
-    const candleBodyWidth = Math.max(1.5, Math.min(12, candleStep * 2 / 3));
+    const candleBodyWidth = Math.max(
+      1.5,
+      Math.min(12, candleStep * 2 / 3)
+    );
+
     const maxOffset = Math.max(0, allCandles.length - visibleCount);
     const safeOffset = Math.min(chartOffset, maxOffset);
     const endIndex = allCandles.length - safeOffset;
     const startIndex = Math.max(0, endIndex - visibleCount);
+
     const candles = allCandles.slice(startIndex, endIndex);
-    const prices = candles.flatMap((candle) => [candle.high, candle.low]);
+    const prices = candles.flatMap((candle) => [
+      candle.high,
+      candle.low,
+    ]);
+
     const rawMax = Math.max(...prices, selectedInstrument.price);
     const rawMin = Math.min(...prices, selectedInstrument.price);
     const baseRange = rawMax - rawMin || 1;
-    const range = Math.min(5500, Math.max(0.01, baseRange / chartZoom));
+
+    const range = Math.min(
+      5500,
+      Math.max(0.01, baseRange / chartZoom)
+    );
+
     const centerPrice = Math.min(
       5500 - range / 2,
-      Math.max(range / 2, (rawMax + rawMin) / 2 + chartPriceShift)
+      Math.max(
+        range / 2,
+        (rawMax + rawMin) / 2 + chartPriceShift
+      )
     );
+
     const max = centerPrice + range / 2;
     const min = centerPrice - range / 2;
+
     const chartHeight = 210;
+
     const priceTicks = Array.from({ length: 11 }, (_, index) => ({
       price: max - (range * index / 10),
       y: 8 + (chartHeight * index / 10),
@@ -1068,6 +1179,7 @@ function App() {
 
     const currentAsk =
       selectedInstrument.price + getVolatility(selected) * 0.06;
+
     const currentBid =
       selectedInstrument.price - getVolatility(selected) * 0.06;
 
@@ -1089,8 +1201,11 @@ function App() {
 
     const timeMarkers = markerIndices.map((index) => {
       const candle = candles[index];
-      const timestamp = candle.timestamp ||
-        (Date.now() - (candles.length - 1 - index) * 60000);
+
+      const timestamp =
+        candle.timestamp ||
+        Date.now() - (candles.length - 1 - index) * 60000;
+
       const date = new Date(timestamp);
       const sameDay = date.toDateString() === new Date().toDateString();
 
@@ -1103,7 +1218,9 @@ function App() {
         : date.toLocaleDateString([], {
             day: "2-digit",
             month: "2-digit",
-          }) + " " + date.toLocaleTimeString([], {
+          }) +
+          " " +
+          date.toLocaleTimeString([], {
             hour: "2-digit",
             minute: "2-digit",
             hour12: false,
@@ -1118,7 +1235,10 @@ function App() {
     return (
       <div className="screen chart-screen">
         <div className="chart-top-controls">
-          <button className="sell-button" onClick={() => openOrder("SELL")}>
+          <button
+            className="sell-button"
+            onClick={() => openOrder("SELL")}
+          >
             <span>SELL</span>
             <strong>
               {formatPrice(
@@ -1134,14 +1254,18 @@ function App() {
               value={lots}
               onChange={(event) => setLots(event.target.value)}
             >
-              {["0.01", "0.02", "0.03", "0.05", "0.10", "0.20", "0.30", "0.50", "1.00", "2.00", "5.00", "10.00"].map((volume) => (
+              {volumeOptions.map((volume) => (
                 <option key={volume} value={volume}>
                   {volume}
                 </option>
               ))}
             </select>
           </div>
-<button className="buy-button" onClick={() => openOrder("BUY")}>
+
+          <button
+            className="buy-button"
+            onClick={() => openOrder("BUY")}
+          >
             <span>BUY</span>
             <strong>
               {formatPrice(
@@ -1162,13 +1286,11 @@ function App() {
               onChange={(event) => setTimeframe(event.target.value)}
               aria-label="Select chart timeframe"
             >
-              {["M1", "M5", "M15", "M30", "H1", "H4", "D1", "W1", "MN"].map(
-                (item) => (
-                  <option key={item} value={item}>
-                    {item}
-                  </option>
-                )
-              )}
+              {timeframes.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
             </select>
           </div>
 
@@ -1180,6 +1302,7 @@ function App() {
               event.preventDefault();
 
               const pointers = chartPointersRef.current;
+
               pointers.set(event.pointerId, {
                 x: event.clientX,
                 y: event.clientY,
@@ -1187,6 +1310,7 @@ function App() {
 
               if (pointers.size >= 2) {
                 const pair = Array.from(pointers.values()).slice(0, 2);
+
                 const distance = Math.hypot(
                   pair[1].x - pair[0].x,
                   pair[1].y - pair[0].y
@@ -1196,6 +1320,7 @@ function App() {
                   startDistance: Math.max(1, distance),
                   startZoom: candleZoom,
                 };
+
                 chartPanRef.current = null;
               } else {
                 chartPanRef.current = {
@@ -1221,9 +1346,11 @@ function App() {
 
               if (pointers.size >= 2) {
                 const pinch = chartPinchRef.current;
+
                 if (!pinch) return;
 
                 const pair = Array.from(pointers.values()).slice(0, 2);
+
                 const distance = Math.hypot(
                   pair[1].x - pair[0].x,
                   pair[1].y - pair[0].y
@@ -1232,24 +1359,31 @@ function App() {
                 const nextZoom =
                   pinch.startZoom * distance / pinch.startDistance;
 
-                setCandleZoom(Math.max(0.25, Math.min(4.8, nextZoom)));
+                setCandleZoom(
+                  Math.max(0.25, Math.min(4.8, nextZoom))
+                );
+
                 return;
               }
 
               const drag = chartPanRef.current;
+
               if (!drag || drag.pointerId !== event.pointerId) return;
 
               const dx = event.clientX - drag.startX;
               const dy = event.clientY - drag.startY;
 
               if (Math.abs(dx) > Math.abs(dy)) {
-                setChartOffset(Math.max(
-                  0,
-                  Math.min(
-                    maxOffset,
-                    drag.startOffset + Math.round(dx / (candleStep * 0.9))
+                setChartOffset(
+                  Math.max(
+                    0,
+                    Math.min(
+                      maxOffset,
+                      drag.startOffset +
+                        Math.round(dx / (candleStep * 0.9))
+                    )
                   )
-                ));
+                );
               } else {
                 setChartPriceShift(
                   drag.startShift + dy * baseRange / chartHeight
@@ -1258,6 +1392,7 @@ function App() {
             }}
             onPointerUp={(event) => {
               const pointers = chartPointersRef.current;
+
               pointers.delete(event.pointerId);
 
               if (pointers.size < 2) {
@@ -1279,8 +1414,7 @@ function App() {
               }
             }}
             onPointerCancel={(event) => {
-              const pointers = chartPointersRef.current;
-              pointers.delete(event.pointerId);
+              chartPointersRef.current.delete(event.pointerId);
               chartPinchRef.current = null;
               chartPanRef.current = null;
             }}
@@ -1298,7 +1432,7 @@ function App() {
 
             {timeMarkers.map((marker, index) => (
               <line
-                key={"time-grid-" + index}
+                key={`time-grid-${index}`}
                 x1={marker.x}
                 x2={marker.x}
                 y1="8"
@@ -1309,20 +1443,26 @@ function App() {
 
             {candles.map((candle, index) => {
               const x = 8 + index * candleStep;
-              const yHigh = 8 + ((max - candle.high) / range) * chartHeight;
-              const yLow = 8 + ((max - candle.low) / range) * chartHeight;
-              const yOpen = 8 + ((max - candle.open) / range) * chartHeight;
-              const yClose = 8 + ((max - candle.close) / range) * chartHeight;
+
+              const yHigh = priceToY(candle.high);
+              const yLow = priceToY(candle.low);
+              const yOpen = priceToY(candle.open);
+              const yClose = priceToY(candle.close);
+
               const rising = candle.close >= candle.open;
 
               return (
-                <g key={index} className={rising ? "candle-up" : "candle-down"}>
+                <g
+                  key={index}
+                  className={rising ? "candle-up" : "candle-down"}
+                >
                   <line
                     x1={x + candleBodyWidth / 2}
                     x2={x + candleBodyWidth / 2}
                     y1={yHigh}
                     y2={yLow}
                   />
+
                   <rect
                     x={x}
                     y={Math.min(yOpen, yClose)}
@@ -1332,6 +1472,7 @@ function App() {
                 </g>
               );
             })}
+
             <g className="chart-position-overlays">
               {chartPositionLines.map((position) => {
                 const y = priceToY(position.openPrice);
@@ -1342,7 +1483,7 @@ function App() {
                 const lineColor = isBuy ? "#1683f8" : "#e53935";
 
                 return (
-                  <g key={"position-line-" + position.id}>
+                  <g key={`position-line-${position.id}`}>
                     <line
                       x1="0"
                       x2="360"
@@ -1352,6 +1493,7 @@ function App() {
                       strokeWidth="0.42"
                       strokeDasharray="5 3"
                     />
+
                     <text
                       x="5"
                       y={Math.max(13, y - 4)}
@@ -1385,7 +1527,6 @@ function App() {
                     strokeWidth="0.49"
                     strokeDasharray="4 2"
                   />
-
                 </g>
               );
             })()}
@@ -1415,22 +1556,33 @@ function App() {
             className="chart-price-scale"
             onPointerDown={(event) => {
               event.preventDefault();
+
               chartScaleDragRef.current = {
                 pointerId: event.pointerId,
                 startY: event.clientY,
                 startZoom: chartZoom,
               };
+
               event.currentTarget.setPointerCapture(event.pointerId);
             }}
             onPointerMove={(event) => {
               const drag = chartScaleDragRef.current;
+
               if (!drag || drag.pointerId !== event.pointerId) return;
+
               const movement = drag.startY - event.clientY;
               const nextZoom = drag.startZoom * Math.exp(movement / 180);
-              setChartZoom(Math.min(100000, Math.max(0.0001, nextZoom)));
+
+              setChartZoom(
+                Math.min(100000, Math.max(0.0001, nextZoom))
+              );
             }}
-            onPointerUp={() => { chartScaleDragRef.current = null; }}
-            onPointerCancel={() => { chartScaleDragRef.current = null; }}
+            onPointerUp={() => {
+              chartScaleDragRef.current = null;
+            }}
+            onPointerCancel={() => {
+              chartScaleDragRef.current = null;
+            }}
             aria-label="Chart price scale. Drag up to zoom in and down to zoom out."
             title="Drag up to zoom in, drag down to zoom out"
           >
@@ -1446,21 +1598,7 @@ function App() {
             {currentAsk >= min && currentAsk <= max && (
               <span
                 className="chart-ask-price-label"
-                style={{
-                  top: `${(priceToY(currentAsk) / 230) * 100}%`,
-                  left: "50%", 
-                  transform: "translate(-50%, -50%)",
-                  position: "absolute",
-                  zIndex: 5,
-                  width: "48px", textAlign: "center", boxSizing: "border-box", padding: "2px 3px",
-                  background: "#1683f8",
-                  color: "#ffffff",
-                  fontSize: "9px",
-                  fontWeight: 700,
-                  lineHeight: 1,
-                  whiteSpace: "nowrap",
-                  borderRadius: "2px",
-                }}
+                style={{ top: `${(priceToY(currentAsk) / 230) * 100}%` }}
               >
                 {formatPrice(currentAsk, selected)}
               </span>
@@ -1469,21 +1607,7 @@ function App() {
             {currentBid >= min && currentBid <= max && (
               <span
                 className="chart-bid-price-label"
-                style={{
-                  top: `${(priceToY(currentBid) / 230) * 100}%`,
-                  left: "50%", 
-                  transform: "translate(-50%, -50%)",
-                  position: "absolute",
-                  zIndex: 5,
-                  width: "48px", textAlign: "center", boxSizing: "border-box", padding: "2px 3px",
-                  background: "#e53935",
-                  color: "#ffffff",
-                  fontSize: "9px",
-                  fontWeight: 700,
-                  lineHeight: 1,
-                  whiteSpace: "nowrap",
-                  borderRadius: "2px",
-                }}
+                style={{ top: `${(priceToY(currentBid) / 230) * 100}%` }}
               >
                 {formatPrice(currentBid, selected)}
               </span>
@@ -1494,7 +1618,7 @@ function App() {
         <div className="chart-time-labels">
           {timeMarkers.map((marker, index) => (
             <span
-              key={"time-label-" + index}
+              key={`time-label-${index}`}
               className={
                 index === 0
                   ? "time-label-first"
@@ -1502,7 +1626,7 @@ function App() {
                     ? "time-label-last"
                     : "time-label-middle"
               }
-              style={{ left: (marker.x / 360) * 100 + "%" }}
+              style={{ left: `${(marker.x / 360) * 100}%` }}
             >
               {marker.label}
             </span>
@@ -1513,41 +1637,21 @@ function App() {
   }
 
   function renderTrade() {
-    const money = (value) =>
-      Number(value).toLocaleString("en-US", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      }).replace(/,/g, "\u202F");
+    const accountRows = [
+      ["Balance:", balance],
+      ["Equity:", equity],
+      ...(positions.length > 0 ? [["Margin:", usedMargin]] : []),
+      ["Free Margin:", freeMargin],
+      ...(positions.length > 0 ? [["Margin Level (%):", marginLevel]] : []),
+    ];
 
     return (
       <div className="screen trade-screen">
-        <div
-          className="trade-account-header"
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            width: "100%",
-            minHeight: "88px",
-            padding: "12px 22px",
-            boxSizing: "border-box",
-          }}
-        >
+        <div className="trade-account-header">
           <button
             className="trade-wallet-button"
             aria-label="Demo account"
             onClick={() => setShowBalanceMenu(true)}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "flex-start",
-              flex: "0 0 38.4px",
-              padding: "0 0 0 4px",
-              boxSizing: "border-box",
-              border: 0,
-              background: "transparent",
-              color: "#858585",
-            }}
           >
             <Icon name="wallet" size={25.6} />
           </button>
@@ -1555,129 +1659,51 @@ function App() {
           <strong
             className="trade-floating-total"
             style={{
-              flex: "1",
-              textAlign: "center",
-              whiteSpace: "nowrap",
-              fontSize: "26.4px",
-              fontWeight: 700,
-              letterSpacing: "0",
-              color: positions.length === 0
-                ? "#222222"
-                : floating < 0
-                  ? "#e53935"
-                  : "#1683f8",
-              fontVariantNumeric: "tabular-nums",
+              color:
+                positions.length === 0
+                  ? "#222222"
+                  : floating < 0
+                    ? "#e53935"
+                    : "#1683f8",
             }}
           >
             {positions.length === 0
               ? "USD"
-              : `${floating < 0 ? "-" : ""}${money(Math.abs(floating))} USD`}
+              : `${floating < 0 ? "-" : ""}${formatMoney(Math.abs(floating))} USD`}
           </strong>
 
           <button
             className="trade-add-button"
             aria-label="New demo order"
             onClick={() => openOrder("BUY")}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              flex: "0 0 48px",
-              padding: 0,
-              border: 0,
-              background: "transparent",
-              color: "#858585",
-            }}
           >
             <Icon name="plus" size={34} />
           </button>
         </div>
 
-        <div
-          className="trade-account-details"
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: "0",
-            marginTop: "-39.2px",
-            padding: "7.2px 28px 0.4px",
-            width: "100%",
-            boxSizing: "border-box",
-          }}
-        >
-          {[
-            ["Balance:", balance],
-            ["Equity:", equity],
-            ...(positions.length > 0 ? [["Margin:", usedMargin]] : []),
-            ["Free Margin:", freeMargin],
-            ...(positions.length > 0 ? [["Margin Level (%):", marginLevel]] : []),
-          ].map(([label, value]) => (
-            <div
-              className="trade-detail-row"
-              key={label}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                width: "100%",
-                minHeight: "28.8px",
-                gap: "12px",
-                fontSize: "12.8px",
-                lineHeight: 1.2,
-                letterSpacing: "0",
-              }}
-            >
-              <span style={{ fontWeight: 400 }}>{label}</span>
-              <strong
-                style={{
-                  fontWeight: 400,
-                  textAlign: "right",
-                  fontVariantNumeric: "tabular-nums",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                {money(value)}
-              </strong>
+        <div className="trade-account-details">
+          {accountRows.map(([label, value]) => (
+            <div className="trade-detail-row" key={label}>
+              <span>{label}</span>
+              <strong>{formatMoney(value)}</strong>
             </div>
           ))}
         </div>
 
         {positions.length > 0 && (
-        <div
-          className="trade-section-heading"
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            width: "100%",
-            height: "20.58px", minHeight: "20.58px",
-            padding: "0 16px",
-            boxSizing: "border-box",
-            background: "#f3f3f3",
-          }}
-        >
-          <strong style={{ fontSize: "12.8px", fontWeight: 700 }}>
-            Positions
-          </strong>
-          <button
-            aria-label="Position options"
-            onClick={() => setShowPositionMenu((previous) => !previous)}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              padding: "0", width: "20.58px", height: "20.58px",
-              border: 0,
-              background: "transparent",
-              color: "#929292",
-            }}
-          >
-            <Icon name="more" size={22} />
-          </button>
-        </div>
+          <div className="trade-section-heading">
+            <strong>Positions</strong>
+
+            <button
+              aria-label="Position options"
+              onClick={() => setShowPositionMenu((previous) => !previous)}
+            >
+              <Icon name="more" size={22} />
+            </button>
+          </div>
         )}
 
-        {showPositionMenu && createPortal((
+        {showPositionMenu && createPortal(
           <div
             className="trade-bulk-menu-backdrop"
             onClick={() => setShowPositionMenu(false)}
@@ -1714,35 +1740,69 @@ function App() {
                   Close Losing Positions
                 </button>
               )}
-
-              </div>
-              <button
-                className="trade-bulk-menu-cancel"
-                onClick={() => setShowPositionMenu(false)}
-              >
-                Cancel
-              </button>
             </div>
-        ), document.body)}
+
+            <button
+              className="trade-bulk-menu-cancel"
+              onClick={() => setShowPositionMenu(false)}
+            >
+              Cancel
+            </button>
+          </div>,
+          document.body
+        )}
+
         {positions.length > 0 && (
           <div className="trade-position-list">
             {positions.map((position) => (
               <div className="trade-position-row" key={position.id}>
                 <div className="trade-position-left">
                   <div className="trade-position-title">
-                    <strong>{position.symbol.toLowerCase().endsWith("m") ? position.symbol : `${position.symbol}m`}</strong>
+                    <strong>
+                      {position.symbol.toLowerCase().endsWith("m")
+                        ? position.symbol
+                        : `${position.symbol}m`}
+                    </strong>
+
                     <b className={position.type === "BUY" ? "buy-text" : "sell-text"}>
                       {position.type.toLowerCase()} {position.lots.toFixed(2)}
                     </b>
                   </div>
-                  <div className="trade-position-prices">
-                    {Number(position.openPrice).toFixed(2)}{" "}<svg className="trade-price-arrow-svg" viewBox="0 0 24 16" width="24" height="16" aria-hidden="true"><path d="M1 8 H22" fill="none" stroke="currentColor" strokeWidth="0.8192" strokeLinecap="round" /><path d="M17.63 4.971 L22 8 L17.63 11.029" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>{" "}{Number(position.currentPrice).toFixed(2)}
-                  </div>
 
+                  <div className="trade-position-prices">
+                    {Number(position.openPrice).toFixed(2)}
+                    <svg
+                      className="trade-price-arrow-svg"
+                      viewBox="0 0 24 16"
+                      width="24"
+                      height="16"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M1 8 H22"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="0.8192"
+                        strokeLinecap="round"
+                      />
+                      <path
+                        d="M17.63 4.971 L22 8 L17.63 11.029"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                    {Number(position.currentPrice).toFixed(2)}
+                  </div>
                 </div>
-                <strong className={`trade-position-profit ${position.profit >= 0 ? "price-up" : "price-down"}`}>
+
+                <strong
+                  className={`trade-position-profit ${position.profit >= 0 ? "price-up" : "price-down"}`}
+                >
                   {position.profit < 0 ? "-" : ""}
-                  {money(Math.abs(position.profit))}
+                  {formatMoney(Math.abs(position.profit))}
                 </strong>
               </div>
             ))}
@@ -1753,12 +1813,6 @@ function App() {
   }
 
   function renderHistory() {
-    const money = (value) =>
-      Number(value).toLocaleString("en-US", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      }).replace(/,/g, "\u202F");
-
     const accountRows = [
       ["Deposit", initialBalance],
       ["Withdrawal", 0],
@@ -1808,22 +1862,53 @@ function App() {
                   <div className="history-position-main">
                     <div className="history-position-first-line">
                       <div className="history-position-instrument">
-                        <strong>{String(trade.symbol).toLowerCase().endsWith("m") ? String(trade.symbol) : `${trade.symbol}m`}</strong>
+                        <strong>
+                          {String(trade.symbol).toLowerCase().endsWith("m")
+                            ? trade.symbol
+                            : `${trade.symbol}m`}
+                        </strong>
+
                         <span className={trade.type === "BUY" ? "history-buy" : "history-sell"}>
                           {trade.type.toLowerCase()} {trade.lots.toFixed(2)}
                         </span>
                       </div>
 
-                      <strong className={`history-position-profit ${trade.profit >= 0 ? "price-up" : "price-down"}`}>
+                      <strong
+                        className={`history-position-profit ${trade.profit >= 0 ? "price-up" : "price-down"}`}
+                      >
                         {trade.profit < 0 ? "-" : ""}
-                        {money(Math.abs(trade.profit))}
+                        {formatMoney(Math.abs(trade.profit))}
                       </strong>
                     </div>
 
                     <div className="history-position-second-line">
                       <span className="history-position-prices">
                         {Number(trade.openPrice).toFixed(2)}
-                        <svg className="history-price-arrow-svg" viewBox="0 0 24 16" width="24" height="16" aria-hidden="true"><path d="M1 8 H22" fill="none" stroke="currentColor" strokeWidth="0.8192" strokeLinecap="round" /><path d="M17.63 4.971 L22 8 L17.63 11.029" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+
+                        <svg
+                          className="history-price-arrow-svg"
+                          viewBox="0 0 24 16"
+                          width="24"
+                          height="16"
+                          aria-hidden="true"
+                        >
+                          <path
+                            d="M1 8 H22"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="0.8192"
+                            strokeLinecap="round"
+                          />
+                          <path
+                            d="M17.63 4.971 L22 8 L17.63 11.029"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.6"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+
                         {Number(trade.closePrice).toFixed(2)}
                       </span>
 
@@ -1840,9 +1925,18 @@ function App() {
               {accountRows.map(([label, value]) => (
                 <div className="history-account-row" key={label}>
                   <span>{label}</span>
-                  <strong className={label === "Profit" && value !== 0 ? (value >= 0 ? "price-up" : "price-down") : ""}>
+
+                  <strong
+                    className={
+                      label === "Profit" && value !== 0
+                        ? value >= 0
+                          ? "price-up"
+                          : "price-down"
+                        : ""
+                    }
+                  >
                     {label === "Withdrawal" && value > 0 ? "-" : ""}
-                    {money(value)}
+                    {formatMoney(value)}
                   </strong>
                 </div>
               ))}
@@ -1866,10 +1960,12 @@ function App() {
         onClick={() => notify(notice)}
       >
         <SettingsIcon type={type} />
+
         <span className="mt5-settings-row-copy">
           <strong>{title}</strong>
           {subtitle && <small>{subtitle}</small>}
         </span>
+
         <span className="mt5-settings-chevron">
           <Icon name="chevron" size={19} />
         </span>
@@ -1892,6 +1988,7 @@ function App() {
             <span>Exness Technologies Ltd</span>
             <span>482337564 - Exness-MT5Real10</span>
             <span>Access Point #5</span>
+
             <span className="mt5-account-chevron">
               <Icon name="chevron" size={19} />
             </span>
@@ -1921,11 +2018,10 @@ function App() {
     );
   }
 
-
   function renderBalanceMenu() {
     if (!showBalanceMenu) return null;
 
-    return createPortal((
+    return createPortal(
       <div
         className="balance-menu-backdrop"
         onClick={() => setShowBalanceMenu(false)}
@@ -1938,8 +2034,11 @@ function App() {
         >
           <div className="balance-menu-content">
             <div className="balance-menu-title">Balance</div>
+
             <div className="balance-menu-description">
-              Quickly navigate to account deposit/withdrawal pages<br />on your broker's website
+              Quickly navigate to account deposit/withdrawal pages
+              <br />
+              on your broker's website
             </div>
           </div>
 
@@ -1970,19 +2069,32 @@ function App() {
         >
           Cancel
         </button>
-      </div>
-    ), document.body);
+      </div>,
+      document.body
+    );
   }
+
   function renderOrderModal() {
     if (!showOrder) return null;
 
     return (
-      <div className="modal-backdrop" onClick={() => setShowOrder(false)}>
-        <div className="order-modal" onClick={(event) => event.stopPropagation()}>
+      <div
+        className="modal-backdrop"
+        onClick={() => setShowOrder(false)}
+      >
+        <div
+          className="order-modal"
+          onClick={(event) => event.stopPropagation()}
+        >
           <div className="modal-header">
-            <button className="header-icon" onClick={() => setShowOrder(false)}>
+            <button
+              className="header-icon"
+              onClick={() => setShowOrder(false)}
+              aria-label="Close order window"
+            >
               <Icon name="close" />
             </button>
+
             <h2>New Demo Order</h2>
             <span />
           </div>
@@ -1996,13 +2108,20 @@ function App() {
             <div>
               <span>Bid</span>
               <strong className="sell-text">
-                {formatPrice(selectedInstrument.price - getVolatility(selected) * 0.06, selected)}
+                {formatPrice(
+                  selectedInstrument.price - getVolatility(selected) * 0.06,
+                  selected
+                )}
               </strong>
             </div>
+
             <div>
               <span>Ask</span>
               <strong className="buy-text">
-                {formatPrice(selectedInstrument.price + getVolatility(selected) * 0.06, selected)}
+                {formatPrice(
+                  selectedInstrument.price + getVolatility(selected) * 0.06,
+                  selected
+                )}
               </strong>
             </div>
           </div>
@@ -2012,9 +2131,19 @@ function App() {
           </label>
 
           <div className="volume-input-row">
-            <button onClick={() => setLots(String(Math.max(0.01, Number(lots) - 0.01).toFixed(2)))}>
+            <button
+              onClick={() =>
+                setLots(
+                  String(
+                    Math.max(0.01, Number(lots) - 0.01).toFixed(2)
+                  )
+                )
+              }
+              aria-label="Decrease volume"
+            >
               ⌄
             </button>
+
             <input
               id="order-volume"
               type="number"
@@ -2023,16 +2152,29 @@ function App() {
               value={lots}
               onChange={(event) => setLots(event.target.value)}
             />
-            <button onClick={() => setLots((Number(lots) + 0.01).toFixed(2))}>
+
+            <button
+              onClick={() =>
+                setLots((Number(lots) + 0.01).toFixed(2))
+              }
+              aria-label="Increase volume"
+            >
               ⌃
             </button>
           </div>
 
           <div className="order-side-buttons">
-            <button className="sell-button" onClick={() => setOrderSide("SELL")}>
+            <button
+              className="sell-button"
+              onClick={() => setOrderSide("SELL")}
+            >
               SELL
             </button>
-            <button className="buy-button" onClick={() => setOrderSide("BUY")}>
+
+            <button
+              className="buy-button"
+              onClick={() => setOrderSide("BUY")}
+            >
               BUY
             </button>
           </div>
@@ -2044,7 +2186,10 @@ function App() {
             </strong>
           </div>
 
-          <button className="confirm-order-button" onClick={executeOrder}>
+          <button
+            className="confirm-order-button"
+            onClick={executeOrder}
+          >
             Place {orderSide} Demo Order
           </button>
 
@@ -2054,6 +2199,10 @@ function App() {
         </div>
       </div>
     );
+  }
+
+  if (!selectedInstrument) {
+    return <div className="app-shell">Loading terminal...</div>;
   }
 
   return (
@@ -2082,41 +2231,13 @@ function App() {
       {renderBalanceMenu()}
       {renderOrderModal()}
 
-      {message && <div className="toast-message">{message}</div>}
+      {message && (
+        <div className="toast-message">
+          {message}
+        </div>
+      )}
     </div>
   );
 }
 
 export default App;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
