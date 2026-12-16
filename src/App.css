@@ -31,9 +31,11 @@ body,
 #root {
   width: 100%;
   height: 100%;
+  height: 100dvh;
   min-height: 0;
   margin: 0;
   overflow: hidden;
+  overscroll-behavior: none;
 }
 
 body {
@@ -68,7 +70,6 @@ select:focus-visible {
   flex-direction: column;
   width: 100%;
   max-width: 600px;
-  height: 100vh;
   height: 100dvh;
   min-height: 0;
   margin: 0 auto;
@@ -159,12 +160,12 @@ select:focus-visible {
   position: relative;
   z-index: 100;
   display: flex;
-  flex: 0 0 72px;
+  flex: 0 0 calc(72px + env(safe-area-inset-bottom));
   justify-content: space-around;
   align-items: stretch;
   width: 100%;
-  min-height: 72px;
-  padding: 7px 3px 5px;
+  min-height: calc(72px + env(safe-area-inset-bottom));
+  padding: 7px 3px calc(5px + env(safe-area-inset-bottom));
   border-top: 1px solid #d8d8d8;
   background: #fff;
 }
