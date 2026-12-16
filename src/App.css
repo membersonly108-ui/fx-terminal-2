@@ -1,0 +1,2816 @@
+
+@import url("https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap");
+
+:root {
+  font-family: Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #202124;
+  background: #ffffff;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  --mt-blue: #0878f9;
+  --mt-green: #159b62;
+  --mt-red: #e34b4b;
+  --mt-grey: #858585;
+  --mt-light-grey: #f3f3f3;
+  --mt-border: #dedede;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  background: #fff;
+  font-family: Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: 0;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  letter-spacing: 0;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--mt-blue);
+  outline-offset: 2px;
+}
+
+.app-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 600px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  overflow: hidden;
+  background: #fff;
+}
+
+.app-content {
+  flex: 1;
+  min-height: 0;
+  padding-bottom: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: none;
+}
+
+.app-content::-webkit-scrollbar {
+  display: none;
+}
+
+.screen {
+  position: relative;
+  width: 100%;
+  min-height: 100%;
+  padding-bottom: 20px;
+  background: #fff;
+}
+
+/* General headers */
+
+.screen-header {
+  display: grid;
+  grid-template-columns: 48px 1fr 48px;
+  align-items: center;
+  min-height: 62px;
+  padding: 0 16px;
+  border-bottom: 1px solid #ededed;
+  background: #fff;
+}
+
+.screen-header h1 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  text-align: center;
+  letter-spacing: 0;
+}
+
+.header-side {
+  width: 36px;
+}
+
+.header-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #777;
+  cursor: pointer;
+}
+
+.header-icon svg {
+  display: block;
+}
+
+.price-up,
+.buy-text {
+  color: var(--mt-green) !important;
+}
+
+.price-down,
+.sell-text {
+  color: var(--mt-red) !important;
+}
+
+/* Bottom navigation */
+
+.bottom-navigation {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  flex-shrink: 0;
+  justify-content: space-around;
+  align-items: stretch;
+  width: 100%;
+  min-height: 72px;
+  padding: 7px 3px 5px;
+  border-top: 1px solid #d8d8d8;
+  background: #fff;
+}
+
+.bottom-tab {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: #818181;
+  cursor: pointer;
+}
+
+.bottom-tab svg {
+  width: 27px;
+  height: 27px;
+  flex-shrink: 0;
+}
+
+.bottom-tab span {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.2;
+  white-space: nowrap;
+  letter-spacing: 0;
+}
+
+.bottom-tab.active {
+  color: var(--mt-blue);
+}
+
+/* Quotes screen */
+
+.quotes-screen {
+  padding-bottom: 16px;
+}
+
+.mt5-quotes-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 58px;
+  padding: 0 14px;
+  border-bottom: 1px solid #ededed;
+}
+
+.mt5-quotes-header h1 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.mt5-header-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #777;
+  cursor: pointer;
+}
+
+.mt5-header-placeholder {
+  width: 40px;
+  height: 40px;
+}
+
+.mt5-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  margin: 12px 14px;
+  padding: 0 12px;
+  border-radius: 7px;
+  background: #f2f3f5;
+  color: #888;
+}
+
+.mt5-search-bar input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #222;
+  font-size: 14px;
+  letter-spacing: 0;
+}
+
+.mt5-search-bar input::placeholder {
+  color: #999;
+}
+
+.mt5-search-bar button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #888;
+}
+
+.mt5-quotes-table {
+  width: 100%;
+}
+
+.mt5-quotes-column-head,
+.mt5-quote-row {
+  display: grid;
+  grid-template-columns: minmax(88px, 1.15fr) minmax(75px, 1fr) minmax(75px, 1fr) minmax(55px, 0.75fr);
+  align-items: center;
+  column-gap: 5px;
+}
+
+.mt5-quotes-column-head {
+  min-height: 34px;
+  padding: 0 12px;
+  border-bottom: 1px solid #e8e8e8;
+  color: #858585;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.mt5-quotes-column-head span:not(:first-child) {
+  text-align: right;
+}
+
+.mt5-quotes-list {
+  width: 100%;
+}
+
+.mt5-quote-row {
+  width: 100%;
+  min-height: 61px;
+  padding: 7px 12px;
+  border: 0;
+  border-bottom: 1px solid #ededed;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mt5-quote-row.selected {
+  background: #f7faff;
+}
+
+.mt5-table-symbol {
+  overflow: hidden;
+  color: #222;
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mt5-table-price {
+  font-size: 12px;
+  font-weight: 500;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.mt5-table-change {
+  font-size: 11px;
+  font-weight: 500;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.market-data-note {
+  padding: 14px 12px;
+  color: #999;
+  font-size: 11px;
+  text-align: center;
+}
+
+.instrument-action-menu {
+  position: absolute;
+  z-index: 30;
+  top: 52px;
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  min-width: 165px;
+  padding: 5px 0;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.14);
+}
+
+.instrument-action-menu button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  background: #fff;
+  color: #222;
+  font-size: 13px;
+  text-align: left;
+}
+
+.instrument-action-menu button:active {
+  background: #f3f3f3;
+}
+
+/* =========================================
+   CHART SCREEN Ã¢â‚¬â€ FULL HEIGHT CHART
+========================================= */
+
+.chart-screen {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #fff;
+}
+
+/* SELL / LOT SIZE / BUY controls */
+
+.chart-top-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 94px minmax(0, 1fr);
+  align-items: center;
+  gap: 7px;
+  flex: 0 0 auto;
+  width: 100%;
+  min-height: 62px;
+  padding: 7px 10px;
+  background: #fff;
+}
+
+.chart-top-controls .sell-button,
+.chart-top-controls .buy-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 4px 5px;
+  border: 0;
+  border-radius: 5px;
+  color: #fff;
+  cursor: pointer;
+}
+
+.chart-top-controls .sell-button {
+  background: #e34b4b;
+}
+
+.chart-top-controls .buy-button {
+  background: #168cdb;
+}
+
+.chart-top-controls .sell-button span,
+.chart-top-controls .buy-button span {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.chart-top-controls .sell-button strong,
+.chart-top-controls .buy-button strong {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Lot-size arrow controls */
+
+.chart-lot-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.chart-lot-controls select {
+  width: 100%;
+  min-width: 0;
+  height: 30px;
+  padding: 0 20px 0 8px;
+  border: 1px solid #d7d7d7;
+  border-radius: 4px;
+  background-color: #fff;
+  color: #222;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  outline: none;
+}
+
+/* Chart fills all remaining vertical space */
+
+.chart-area {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  height: auto;
+  padding: 10px 48px 10px 5px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.candlestick-chart {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: visible;
+}
+
+/* Symbol and timeframe selector inside chart */
+
+.chart-overlay-header {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.88);
+}
+
+.chart-overlay-header strong {
+  color: #222;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.chart-timeframe-select {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  outline: 0;
+  padding: 3px 17px 3px 5px;
+  background-color: transparent;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M2 3.5 5 6.5 8 3.5' fill='none' stroke='%23555' stroke-width='1.3'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right center;
+  color: #555;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Chart grid and candle colors */
+
+.chart-grid-line {
+  stroke: #ededed;
+  stroke-width: 0.8;
+  stroke-dasharray: 3 3;
+}
+
+.candle-up {
+  stroke: #159b62;
+  fill: #159b62;
+  stroke-width: 1;
+}
+
+.candle-down {
+  stroke: #e34b4b;
+  fill: #e34b4b;
+  stroke-width: 1;
+}
+
+/* Price scale */
+
+.chart-price-scale {
+  position: absolute;
+  top: 9px;
+  right: 5px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: calc(100% - 19px);
+  color: #777;
+  font-size: 10px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Time labels at the bottom */
+
+.chart-time-labels {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: space-between;
+  padding: 5px 48px 9px 5px;
+  color: #999;
+  font-size: 10px;
+  background: #fff;
+}
+
+/* Trade screen */
+
+.trade-screen {
+  padding: 0 0 20px;
+  background: #fff;
+}
+
+.trade-account-header {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 56px;
+  align-items: center;
+  min-height: 88px;
+  padding: 0 20px;
+  background: #fff;
+}
+
+.trade-wallet-button,
+.trade-add-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #777;
+  cursor: pointer;
+}
+
+.trade-wallet-button svg,
+.trade-add-button svg {
+  display: block;
+}
+
+.trade-floating-total {
+  display: block;
+  min-width: 0;
+  color: var(--mt-blue);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.trade-add-button {
+  justify-self: end;
+}
+
+.trade-account-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 9px 22px 20px;
+  background: #fff;
+}
+
+.trade-detail-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+  width: 100%;
+  color: #222;
+  font-size: 16px;
+  line-height: 1.25;
+  letter-spacing: 0;
+}
+
+.trade-detail-row span {
+  flex: 1;
+  min-width: 0;
+  font-weight: 400;
+  white-space: nowrap;
+  letter-spacing: 0;
+}
+
+.trade-detail-row strong {
+  flex-shrink: 0;
+  color: #222;
+  font-size: 16px;
+  font-weight: 400;
+  text-align: right;
+  white-space: nowrap;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.trade-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 43px;
+  padding: 0 16px;
+  background: #f2f2f2;
+}
+
+.trade-section-heading strong {
+  color: #222;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.trade-section-heading button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #888;
+  cursor: pointer;
+}
+
+.trade-empty-positions {
+  min-height: 90px;
+  padding: 22px 16px;
+  color: #999;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.trade-position-list {
+  width: 100%;
+}
+
+.trade-position-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9.8px 16px;
+  border-bottom: 0;
+}
+
+.trade-position-left {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.trade-position-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.trade-position-title strong {
+  color: #222;
+  font-weight: 600;
+}
+
+.trade-position-title b {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.trade-position-prices {
+  color: #888;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.trade-position-profit {
+  flex-shrink: 0;
+  padding-top: 2px;
+  font-size: 19.6px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.close-position-button {
+  align-self: flex-start;
+  min-height: 29px;
+  padding: 4px 9px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background: #fff;
+  color: #555;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+/* History screen */
+
+.history-summary {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  padding: 17px 16px;
+  border-bottom: 1px solid #ededed;
+}
+
+.history-summary span {
+  color: #777;
+  font-size: 13px;
+}
+
+.history-summary strong {
+  color: #222;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 15px;
+  color: #999;
+  font-size: 14px;
+  text-align: center;
+}
+
+.large-empty {
+  flex-direction: column;
+  gap: 10px;
+  min-height: 220px;
+}
+
+.large-empty strong {
+  color: #666;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.large-empty span {
+  font-size: 12px;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.history-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border-bottom: 1px solid #eaeaea;
+}
+
+.position-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.position-topline strong {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.position-type {
+  color: #888;
+  font-size: 12px;
+}
+
+.position-details {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.position-details span {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: #999;
+  font-size: 11px;
+}
+
+.position-details strong {
+  color: #444;
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.history-date {
+  color: #aaa;
+  font-size: 10px;
+}
+
+/* =========================================
+   SETTINGS Ã¢â‚¬â€ MT5-INSPIRED IPHONE LAYOUT
+========================================= */
+
+.mt5-settings-screen {
+  min-height: 100%;
+  padding: 0 0 18px;
+  background: #f1f0f5;
+}
+
+.mt5-settings-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 62px;
+  padding: 0 16px;
+  border-bottom: 1px solid #d9d9d9;
+  background: #f7f7f7;
+}
+
+.mt5-settings-header h1 {
+  margin: 0;
+  color: #111;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1;
+  text-align: center;
+}
+
+.mt5-settings-account {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 137px;
+  margin-top: 0;
+  padding: 12px 25px;
+  border-bottom: 1px solid #d5d5d5;
+  background: #fff;
+}
+
+.mt5-settings-account-button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 110px;
+  padding: 8px 26px;
+  border: 0;
+  background: transparent;
+  color: #111;
+  text-align: center;
+  cursor: pointer;
+}
+
+.mt5-settings-account-button strong {
+  color: #111;
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.mt5-settings-account-button > span:not(.mt5-account-chevron) {
+  color: #222;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.mt5-settings-account-button .mt5-account-chevron {
+  position: absolute;
+  top: 50%;
+  right: -8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #b8b8b8;
+  transform: translateY(-50%);
+}
+
+.mt5-settings-group {
+  width: 100%;
+  margin-top: 0;
+  padding: 0 0 0 25px;
+  background: #fff;
+}
+
+.mt5-settings-group + .mt5-settings-group {
+  margin-top: 30px;
+  border-top: 1px solid #dedde2;
+  padding-top: 0;
+}
+
+.mt5-settings-row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 71px;
+  padding: 7px 17px 7px 0;
+  border: 0;
+  border-bottom: 1px solid #dedede;
+  background: #fff;
+  color: #111;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mt5-settings-row:last-child {
+  border-bottom: 0;
+}
+
+.mt5-settings-row:active {
+  background: #f7f7f7;
+}
+
+.settings-icon-tile {
+  position: relative;
+  display: flex;
+  flex: 0 0 46px;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  overflow: hidden;
+  border-radius: 9px;
+}
+
+.settings-icon-tile svg {
+  display: block;
+  width: 29px;
+  height: 29px;
+}
+
+.mql5-icon-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+}
+
+.mt5-settings-row-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  gap: 2px;
+  padding-left: 23px;
+}
+
+.mt5-settings-row-copy strong {
+  overflow: hidden;
+  color: #171717;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mt5-settings-row-copy small {
+  overflow: hidden;
+  color: #222;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mt5-settings-chevron {
+  display: flex;
+  flex: 0 0 22px;
+  align-items: center;
+  justify-content: center;
+  margin-left: 5px;
+  color: #bcbcbc;
+}
+
+.mt5-settings-chevron svg {
+  stroke-width: 1.8;
+}
+
+/* New demo order modal */
+
+.modal-backdrop {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(0, 0, 0, 0.42);
+}
+
+.order-modal {
+  width: 100%;
+  max-width: 430px;
+  max-height: 90vh;
+  max-height: 90dvh;
+  padding: 16px;
+  overflow-y: auto;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+}
+
+.modal-header {
+  display: grid;
+  grid-template-columns: 38px 1fr 38px;
+  align-items: center;
+  min-height: 42px;
+  margin-bottom: 14px;
+}
+
+.modal-header h2 {
+  margin: 0;
+  color: #222;
+  font-size: 17px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.order-symbol {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 13px;
+  border-radius: 7px;
+  background: #f5f5f5;
+}
+
+.order-symbol strong {
+  color: #222;
+  font-size: 16px;
+}
+
+.order-symbol span {
+  color: #888;
+  font-size: 12px;
+}
+
+.order-price-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 14px 0;
+}
+
+.order-price-row > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.order-price-row span {
+  color: #999;
+  font-size: 11px;
+}
+
+.order-price-row strong {
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.order-field-label {
+  display: block;
+  margin: 7px 0;
+  color: #555;
+  font-size: 12px;
+}
+
+.volume-input-row {
+  display: grid;
+  grid-template-columns: 42px 1fr 42px;
+  align-items: center;
+  gap: 8px;
+}
+
+.volume-input-row button {
+  height: 38px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  background: #fff;
+  color: transparent;
+  font-size: 0;
+  position: relative;
+}
+
+
+
+.volume-input-row input {
+  width: 100%;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  background: #fff;
+  color: #222;
+  text-align: center;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.order-side-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin-top: 16px;
+}
+
+.order-side-buttons button {
+  min-height: 42px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.order-selected-side {
+  margin: 14px 0;
+  color: #888;
+  font-size: 12px;
+  text-align: center;
+}
+
+.order-selected-side strong {
+  font-weight: 600;
+}
+
+.confirm-order-button {
+  width: 100%;
+  min-height: 45px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--mt-blue);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.order-disclaimer {
+  margin: 12px 0 0;
+  color: #999;
+  font-size: 10px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* Notifications */
+
+.toast-message {
+  position: fixed;
+  z-index: 150;
+  right: 16px;
+  bottom: 92px;
+  left: 16px;
+  width: fit-content;
+  max-width: calc(100% - 32px);
+  margin: 0 auto;
+  padding: 11px 16px;
+  border-radius: 7px;
+  background: rgba(35, 35, 35, 0.94);
+  color: #fff;
+  font-size: 12px;
+  text-align: center;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.16);
+}
+
+/* Smaller mobile screens */
+
+@media (max-width: 380px) {
+  .trade-account-header {
+    grid-template-columns: 48px minmax(0, 1fr) 48px;
+    padding: 0 14px;
+  }
+
+  .trade-floating-total {
+    font-size: 19px;
+  }
+
+  .trade-account-details {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .trade-detail-row,
+  .trade-detail-row strong {
+    font-size: 15px;
+  }
+
+  .mt5-quotes-column-head,
+  .mt5-quote-row {
+    grid-template-columns: minmax(76px, 1.1fr) minmax(67px, 1fr) minmax(67px, 1fr) minmax(48px, 0.7fr);
+    column-gap: 3px;
+  }
+
+  .mt5-table-price {
+    font-size: 11px;
+  }
+
+  .bottom-tab span {
+    font-size: 11px;
+  }
+
+  .mt5-settings-group {
+    padding-left: 19px;
+  }
+
+  .mt5-settings-row {
+    min-height: 67px;
+  }
+
+  .mt5-settings-row-copy {
+    padding-left: 17px;
+  }
+
+  .mt5-settings-row-copy strong {
+    font-size: 16px;
+  }
+
+  .mt5-settings-row-copy small {
+    font-size: 12px;
+  }
+
+  .settings-icon-tile {
+    flex-basis: 43px;
+    width: 43px;
+    height: 43px;
+  }
+
+  .chart-top-controls {
+    grid-template-columns: minmax(0, 1fr) 88px minmax(0, 1fr);
+    gap: 5px;
+    padding-right: 7px;
+    padding-left: 7px;
+  }
+
+  .chart-top-controls .sell-button strong,
+  .chart-top-controls .buy-button strong {
+    font-size: 11px;
+  }
+
+  .chart-lot-controls {
+    gap: 3px;
+  }
+
+  .chart-lot-controls select {
+  width: 100%;
+  min-width: 0;
+  height: 30px;
+  padding: 0 20px 0 8px;
+  border: 1px solid #d7d7d7;
+  border-radius: 4px;
+  background-color: #fff;
+  color: #222;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  outline: none;
+}
+
+}
+@media (min-width: 601px) {
+  .app-shell {
+    border-right: 1px solid #ededed;
+    border-left: 1px solid #ededed;
+  }
+}
+
+/* =========================================
+   QUOTES Ã¢â‚¬â€ PRESERVED APPROVED CORRECTIONS
+========================================= */
+
+.mt5-table-symbol {
+  color: #111 !important;
+  font-weight: 500;
+}
+
+.mt5-table-price.price-up,
+.mt5-table-change.price-up {
+  color: #0878f9 !important;
+}
+
+.mt5-table-price.price-down,
+.mt5-table-change.price-down {
+  color: #e04444 !important;
+}
+
+.mt5-quote-row {
+  border-bottom: 0 !important;
+  min-height: 31px !important;
+  height: 31px;
+  padding-top: 2px !important;
+  padding-bottom: 2px !important;
+}
+
+.mt5-quotes-column-head {
+  min-height: 29px;
+}
+
+.bottom-tab svg {
+  stroke-width: 1.45 !important;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bottom-tab span {
+  letter-spacing: 0 !important;
+}
+
+/* =========================================
+   TRADE Ã¢â‚¬â€ PRESERVED ALIGNMENT AND SPACING
+========================================= */
+
+.trade-screen .trade-account-header,
+.trade-screen .trade-account-details,
+.trade-screen .trade-section-heading,
+.trade-screen .trade-position-list,
+.trade-screen .trade-empty-positions {
+  margin-left: 0 !important;
+  padding-left: 16px !important;
+  padding-right: 16px !important;
+  box-sizing: border-box;
+}
+
+.trade-screen .trade-account-header {
+  display: grid !important;
+  grid-template-columns: 32px minmax(0, 1fr) 36px !important;
+  align-items: center !important;
+  column-gap: 0 !important;
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+.trade-screen .trade-wallet-button {
+  justify-self: start !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.trade-screen .trade-add-button {
+  justify-self: end !important;
+}
+
+.trade-screen .trade-account-details {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  transform: translateY(-17.5px);
+}
+
+.trade-screen .trade-detail-row {
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding-top: 3px !important;
+  padding-bottom: 3px !important;
+  line-height: 1.2 !important;
+}
+
+.trade-screen .trade-section-heading {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  min-height: 0 !important;
+  height: auto !important;
+  margin-top: 7.3px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  line-height: 1.2 !important;
+}
+
+.trade-screen .trade-section-heading strong {
+  line-height: 1.2 !important;
+}
+
+.trade-screen .trade-section-heading button {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  min-height: 0 !important;
+}
+
+.trade-screen .trade-position-list,
+.trade-screen .trade-empty-positions {
+  box-sizing: border-box;
+}
+
+.trade-screen {
+  padding-top: 0 !important;
+}
+
+/* FIXED BOTTOM NAVIGATION Ã¢â‚¬â€ KEEP TABS IN PLACE */
+
+.app-shell {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.app-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+
+.bottom-navigation {
+  flex: 0 0 72px;
+  flex-shrink: 0;
+  position: relative;
+}
+
+/* FINAL VIEWPORT-LOCK FIX */
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden !important;
+}
+
+.app-shell {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  max-width: 600px;
+  height: 100vh !important;
+  height: 100dvh !important;
+  min-height: 0 !important;
+  margin: 0 auto !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.app-content {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+
+.bottom-navigation {
+  position: relative !important;
+  bottom: auto !important;
+  left: auto !important;
+  right: auto !important;
+  width: 100% !important;
+  flex: 0 0 72px !important;
+  flex-shrink: 0 !important;
+  z-index: 100 !important;
+}
+
+/* SETTINGS PAGE Ã¢â‚¬â€ 50% SIZE REDUCTION */
+
+.mt5-settings-screen {
+  zoom: 0.6;
+}
+
+/* HISTORY SCREEN Ã¢â‚¬â€ MT5 iOS STYLE */
+
+.history-screen {
+  background: #fff;
+  color: #111;
+  padding: 0 !important;
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.history-toolbar {
+  height: 64px;
+  min-height: 64px;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) 42px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  box-sizing: border-box;
+  background: #fff;
+}
+
+.history-toolbar-icon {
+  height: 42px;
+  width: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #666;
+}
+
+.history-period-button {
+  justify-self: end;
+}
+
+.history-segment-control {
+  height: 49px;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  padding: 3px;
+  border-radius: 12px;
+  background: #ededed;
+  box-sizing: border-box;
+}
+
+.history-segment {
+  height: 43px;
+  min-width: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #171717;
+  font-size: 16px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.history-segment + .history-segment {
+  border-left: 1px solid #d7d7d7;
+  border-radius: 0;
+}
+
+.history-segment.active {
+  background: #fff;
+  border-radius: 9px;
+  font-weight: 600;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+}
+
+.history-segment.active + .history-segment {
+  border-left-color: transparent;
+}
+
+.history-positions-list {
+  width: 100%;
+  background: #fff;
+}
+
+.history-position-row {
+  width: 100%;
+  min-height: 81px;
+  padding: 11px 24px 9px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  background: #fff;
+}
+
+.history-position-main {
+  width: 100%;
+  min-width: 0;
+}
+
+.history-position-first-line,
+.history-position-second-line {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.history-position-first-line {
+  min-height: 25px;
+}
+
+.history-position-instrument {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 0;
+  white-space: nowrap;
+  font-size: 16px;
+}
+
+.history-position-instrument strong {
+  color: #111;
+  font-weight: 600;
+}
+
+.history-buy {
+  color: #287fbd;
+  font-weight: 600;
+}
+
+.history-sell {
+  color: #bd5555;
+  font-weight: 600;
+}
+
+.history-position-profit {
+  flex: 0 0 auto;
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.history-position-second-line {
+  margin-top: 3px;
+  min-height: 22px;
+  color: #686868;
+  font-size: 15px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.history-position-prices {
+  white-space: nowrap;
+}
+
+.history-price-arrow {
+  color: #777;
+}
+
+.history-position-date {
+  text-align: right;
+  white-space: nowrap;
+  font-size: 14px;
+  color: #686868;
+  font-variant-numeric: tabular-nums;
+}
+
+.history-account-summary {
+  width: 100%;
+  padding: 17px 24px 12px;
+  box-sizing: border-box;
+  background: #fff;
+}
+
+.history-account-row {
+  min-height: 31px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #111;
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.history-account-row strong {
+  color: #111;
+  font-size: 16px;
+  font-weight: 500;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.history-account-row strong.price-up {
+  color: #287fbd;
+}
+
+.history-account-row strong.price-down {
+  color: #bd5555;
+}
+
+.history-empty {
+  min-height: 180px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  box-sizing: border-box;
+  color: #999;
+  font-size: 15px;
+  text-align: center;
+}
+
+.history-tab-empty {
+  min-height: 260px;
+}
+
+@media (max-width: 430px) {
+  .history-toolbar {
+    padding-left: 12px;
+    padding-right: 12px;
+    grid-template-columns: 34px minmax(0, 1fr) 34px;
+    gap: 5px;
+  }
+
+  .history-segment {
+    font-size: 15px;
+  }
+
+  .history-position-row {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .history-position-instrument,
+  .history-position-profit {
+    font-size: 15px;
+  }
+
+  .history-position-second-line {
+    font-size: 14px;
+  }
+
+  .history-position-date {
+    font-size: 13px;
+  }
+
+  .history-account-summary {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}
+
+/* HISTORY ACCOUNT SUMMARY Ã¢â‚¬â€ COMPACT AND BOTTOM ALIGNED */
+
+.history-screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.history-account-summary {
+  margin-top: auto !important;
+  padding-top: 8px !important;
+  padding-bottom: 5px !important;
+}
+
+.history-account-row {
+  min-height: 16px !important;
+  height: 16px !important;
+  line-height: 1 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.history-account-row,
+.history-account-row strong {
+  font-size: 12.8px !important;
+  line-height: 1 !important;
+}
+
+/* HISTORY PAGE Ã¢â‚¬â€ LEFT ALIGNMENT AND TOP CONTROLS */
+
+.history-account-summary {
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+}
+
+.history-toolbar {
+  height: 38px !important;
+  min-height: 38px !important;
+  grid-template-columns: 25px minmax(0, 1fr) 25px !important;
+  gap: 5px !important;
+  padding-left: 10px !important;
+  padding-right: 10px !important;
+}
+
+.history-segment-control {
+  height: 30px !important;
+  padding: 2px !important;
+  border-radius: 7px !important;
+}
+
+.history-segment {
+  height: 26px !important;
+  font-size: 10px !important;
+  border-radius: 6px !important;
+}
+
+.history-toolbar-icon {
+  width: 23px !important;
+  height: 26px !important;
+}
+
+.history-toolbar-icon svg {
+  width: 16px !important;
+  height: 16px !important;
+}
+
+/* HISTORY TOP ELEMENTS Ã¢â‚¬â€ INCREASE SIZE BY 15% */
+
+.history-toolbar {
+  height: 44px !important;
+  min-height: 44px !important;
+  grid-template-columns: 29px minmax(0, 1fr) 29px !important;
+}
+
+.history-segment-control {
+  height: 35px !important;
+  border-radius: 8px !important;
+}
+
+.history-segment {
+  height: 30px !important;
+  font-size: 11.5px !important;
+  border-radius: 7px !important;
+}
+
+.history-toolbar-icon {
+  width: 27px !important;
+  height: 30px !important;
+}
+
+.history-toolbar-icon svg {
+  width: 18px !important;
+  height: 18px !important;
+}
+
+
+
+/* TRADE POSITIONS INTERNAL SPACING ADJUSTMENT */
+.trade-screen .trade-section-heading > strong,
+.trade-screen .trade-section-heading > button {
+  transform: translateY(-3.7px);
+}
+
+/* FINAL TRADE SCREEN SPACING CORRECTION */
+.trade-screen .trade-section-heading {
+  margin-top: -6.2px !important;
+  height: 35px !important;
+  min-height: 35px !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+
+.trade-screen .trade-section-heading > strong,
+.trade-screen .trade-section-heading > button {
+  transform: none !important;
+}
+
+/* Balance account bottom sheet */
+.balance-menu-backdrop {
+  position: fixed;
+  z-index: 120;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 7.8px max(12px, env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  background: rgba(0, 0, 0, 0.20);
+}
+
+.balance-menu-sheet {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 15px;
+  background: #f7f7f7;
+  color: #222;
+}
+
+.balance-menu-content {
+  min-height: 0;
+  padding: 10.75px 12px 12.75px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.balance-menu-title {
+  margin-bottom: 6px;
+  color: #777;
+  font-size: 13.6px;
+  font-weight: 400;
+}
+
+.balance-menu-description {
+  max-width: 100%;
+  color: #888;
+  font-size: 12.94px;
+  line-height: 1.2;
+}
+
+.balance-menu-action {
+  display: block;
+  width: 100%;
+  height: 47.5px;
+  border: 0;
+  border-top: 1px solid #c5c5c5;
+  background: transparent;
+  color: #287fc4;
+  font: inherit;
+  font-size: 20px;
+  font-weight: 400;
+}
+
+.balance-menu-cancel {
+  display: block;
+  width: 100%;
+  height: 47.5px;
+  margin-top: 6px;
+  border: 0;
+  border-radius: 15px;
+  background: #fff;
+  color: #287fc4;
+  font: inherit;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+
+
+
+
+
+
+
+
+
+/* Trade screen - MT5-style bulk position operations */
+.trade-bulk-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 0 8px calc(12px + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.trade-bulk-menu {
+  width: 100%;
+  max-width: 520px;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  border-radius: 15px;
+  background: #f5f5f5;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+}
+
+.trade-bulk-menu-title {
+  padding: 14px 8px;
+  color: #777;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  background: #f5f5f5;
+  border-bottom: 1px solid #d8d8d8;
+}
+
+.trade-bulk-menu-action {
+  display: block;
+  width: 100%;
+  min-height: 49px;
+  padding: 8px;
+  border: 0;
+  border-radius: 0;
+  background: #f5f5f5;
+  color: #e53935;
+  font-family: inherit;
+  font-size: 19.2px;
+  font-weight: 500;
+  text-align: center;
+}
+
+.trade-bulk-menu-action + .trade-bulk-menu-action {
+  border-top: 1px solid #d8d8d8;
+}
+
+.trade-bulk-menu-cancel {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  min-height: 49px;
+  margin: 0;
+  padding: 8px;
+  box-sizing: border-box;
+  border: 1px solid #d9d9d9;
+  border-radius: 12px;
+  background: #fff;
+  color: #1683f8;
+  font-family: inherit;
+  font-size: 19.2px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* TRADE POSITION DISPLAY ADJUSTMENTS */
+.trade-screen .trade-position-list {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+.trade-screen .trade-position-title .buy-text,
+.trade-screen .trade-position-profit.price-up {
+  color: #1683f8 !important;
+}
+
+
+/* TRADE MENU AND LABEL REFINEMENTS */
+
+/* Match BUY/SELL and lot size to symbol text size */
+.trade-screen .trade-position-title b {
+  font-size: 14px !important;
+}
+
+/* Red bulk operation options */
+.trade-bulk-menu-action {
+  color: #e53935 !important;
+}
+
+/* Separate blue Cancel option */
+.trade-bulk-menu-cancel {
+  margin-top: 0 !important;
+  border: 1px solid #d9d9d9 !important;
+  border-radius: 10px !important;
+  background: #fff !important;
+  color: #1683f8 !important;
+  font-weight: 600 !important;
+}
+
+
+/* Positions heading: 30% smaller vertical spacing */
+.trade-section-heading {
+  height: 24.5px !important;
+  min-height: 24.5px !important;
+}
+
+/* FINAL POSITION REFINEMENTS */
+.trade-screen .trade-section-heading {
+  height: 20.58px !important;
+  min-height: 20.58px !important;
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  overflow: visible !important;
+}
+
+.trade-screen .trade-section-heading > button {
+  width: 20.58px !important;
+  height: 20.58px !important;
+  min-height: 20.58px !important;
+  padding: 0 !important;
+  flex-shrink: 0 !important;
+}
+
+.trade-screen .trade-section-heading > button svg {
+  width: 15.4px !important;
+  height: 15.4px !important;
+}
+
+.trade-screen .trade-position-row {
+  padding-top: 11.76px !important;
+  padding-bottom: 11.76px !important;
+}
+
+.trade-screen .trade-position-title {
+  gap: 5.6px !important;
+  font-size: 16.8px !important;
+}
+
+.trade-screen .trade-position-title b {
+  font-size: 16.8px !important;
+}
+
+.trade-screen .trade-position-left {
+  gap: 7.2px !important;
+}
+
+.trade-screen .trade-position-prices {
+  font-size: 14.4px !important;
+}
+
+.trade-screen .trade-position-profit {
+  font-size: 23.52px !important;
+}
+/* FINAL: Preserve vertical enlargement, correct horizontal proportions */
+.trade-screen .trade-position-title strong,
+.trade-screen .trade-position-title b {
+  display: inline-block !important;
+  transform: scaleX(0.833333) !important;
+  transform-origin: center center !important;
+}
+
+.trade-screen .trade-position-prices {
+  display: inline-block !important;
+  transform: scaleX(0.833333) !important;
+  transform-origin: left center !important;
+}
+
+.trade-screen .trade-position-profit {
+  display: inline-block !important;
+  transform: scaleX(0.833333) !important;
+  transform-origin: right center !important;
+}
+
+.trade-screen .trade-floating-total {
+  display: inline-block !important;
+  transform: scaleX(0.833333) !important;
+  transform-origin: center center !important;
+}
+/* FINAL ALIGNMENT AND SPACING CORRECTIONS */
+
+/* Keep symbol aligned with the Positions heading */
+.trade-screen .trade-position-title strong {
+  transform-origin: left center !important;
+}
+
+/* Reduce symbol-to-lot-size gap by 50% */
+.trade-screen .trade-position-title {
+  gap: 2.8px !important;
+}
+
+/* Reduce the space below Margin Level (%) by 40% */
+.trade-screen .trade-account-details .trade-detail-row:last-child {
+  padding-bottom: 1.8px !important;
+}
+/* FINAL: Reduce symbol-to-lot-size gap by 60% */
+.trade-screen .trade-position-title { gap: 1.12px !important; }
+
+/* FINAL: Further reduce symbol-to-lot-size gap */
+.trade-screen .trade-position-title { gap: 0.45px !important; column-gap: 0.45px !important; }
+
+/* FINAL: Remove symbol-to-lot-size gap */
+.trade-screen .trade-position-title { gap: 0 !important; column-gap: 0 !important; }
+
+/* Correct visual spacing caused by horizontal text compression */
+.trade-screen .trade-position-title {
+  gap: 0 !important;
+  column-gap: 0 !important;
+}
+
+.trade-screen .trade-position-title b {
+  margin-left: -10px !important;
+}
+/* Reduce remaining symbol-to-lot-size space by another 40% */
+.trade-screen .trade-position-title b { margin-left: -14px !important; }
+
+/* FIX: Reduce the actual gap below Margin Level by 50% */
+.trade-screen .trade-account-details { padding-bottom: 10px !important; }
+
+/* Reduce the visible gap above Positions by exactly 50% */
+.trade-screen .trade-section-heading { margin-top: -13.75px !important; }
+
+/* Reduce Margin Level-to-Positions spacing by another 20% */
+.trade-screen .trade-section-heading { margin-top: -16.5px !important; }
+
+/* Additional 20% reduction in Margin Level-to-Positions spacing */
+.trade-screen .trade-section-heading { margin-top: -18.7px !important; }
+
+/* Increase internal position-row padding by 10% */
+.trade-screen .trade-position-row { padding-top: 12.94px !important; padding-bottom: 12.94px !important; }
+
+/* Correct Positions section internal padding */
+.trade-screen .trade-position-row { padding-top: 11.76px !important; padding-bottom: 11.76px !important; }
+.trade-screen .trade-section-heading { padding-left: 17.6px !important; padding-right: 17.6px !important; }
+
+/* Increase vertical padding inside the Positions heading */
+.trade-screen .trade-section-heading { padding-top: 2.06px !important; padding-bottom: 2.06px !important; }
+
+/* Allow Positions heading to grow with its vertical padding */
+.trade-screen .trade-section-heading { min-height: 22.64px !important; height: auto !important; box-sizing: content-box !important; align-items: center !important; }
+
+/* Trade screen spacing and typography refinements */
+.trade-screen .trade-detail-row { padding-top: 2.4px !important; padding-bottom: 2.4px !important; }
+.trade-screen .trade-account-details .trade-detail-row:last-child { padding-bottom: 1.44px !important; }
+.trade-screen .trade-position-row { padding-top: 9.408px !important; padding-bottom: 9.408px !important; }
+.trade-screen .trade-position-prices { font-weight: 500 !important; }
+.trade-screen .trade-position-profit { font-size: 21.168px !important; }
+
+/* Further reduce spacing between running positions by 10% */
+.trade-screen .trade-position-row { padding-top: 8.4672px !important; padding-bottom: 8.4672px !important; }
+
+/* Further reduce running-position spacing by 5% */
+.trade-screen .trade-position-row { padding-top: 8.04384px !important; padding-bottom: 8.04384px !important; }
+
+/* Increase running-position prices and arrow visual weight by 30% */
+.trade-screen .trade-position-prices { font-weight: 700 !important; }
+.trade-screen .trade-position-prices strong { font-weight: 700 !important; }
+.trade-screen .trade-position-prices .price-arrow { font-weight: 700 !important; }
+
+/* Darken running-position prices and arrow */
+.trade-screen .trade-position-prices { color: #333333 !important; }
+.trade-screen .trade-position-prices strong { color: #333333 !important; }
+.trade-screen .trade-position-prices .price-arrow { color: #333333 !important; }
+
+/* Revert price and arrow darkening */
+.trade-screen .trade-position-prices { color: initial !important; }
+.trade-screen .trade-position-prices strong { color: inherit !important; }
+.trade-screen .trade-position-prices .price-arrow { color: inherit !important; }
+
+/* Revert price and arrow darkening */
+.trade-screen .trade-position-prices { color: initial !important; }
+.trade-screen .trade-position-prices strong { color: inherit !important; }
+.trade-screen .trade-position-prices .price-arrow { color: inherit !important; }
+
+/* Lighten running-position prices by 30% */
+.trade-screen .trade-position-prices { color: #666666 !important; }
+.trade-screen .trade-position-prices strong { color: inherit !important; }
+.trade-screen .trade-position-prices .price-arrow { color: inherit !important; }
+
+/* Slightly reduce running-position price and arrow thickness */
+.trade-screen .trade-position-prices { font-weight: 600 !important; }
+.trade-screen .trade-position-prices strong { font-weight: 600 !important; }
+.trade-screen .trade-position-prices .price-arrow { font-weight: 600 !important; }
+
+/* Further reduce running-position price and arrow thickness */
+.trade-screen .trade-position-prices { font-weight: 500 !important; }
+.trade-screen .trade-position-prices strong { font-weight: 500 !important; }
+.trade-screen .trade-position-prices .price-arrow { font-weight: 500 !important; }
+
+/* Extend running-price arrow horizontally by 20% */
+.trade-screen .trade-price-arrow { display: inline-block !important; transform: scaleX(1.2) !important; transform-origin: center center !important; }
+
+/* Further extend running-price arrow */
+.trade-screen .trade-price-arrow { transform: scaleX(1.44) !important; }
+
+/* Further extend running-price arrow */
+.trade-screen .trade-price-arrow { transform: scaleX(1.728) !important; }
+
+/* Refine running-price arrow weight and spacing */
+.trade-screen .trade-price-arrow { font-weight: 400 !important; margin-left: 3px !important; margin-right: 3px !important; }
+
+/* Custom arrow with 10% shorter arrowhead strokes */
+.trade-screen .trade-price-arrow-svg { display: inline-block !important; vertical-align: middle !important; }
+
+/* Reduce top overall floating P&L by 10% */
+.trade-screen .trade-floating-total { font-size: 23.76px !important; transform: scaleX(0.833333) scaleY(0.9) !important; transform-origin: center center !important; }
+
+/* Increase overall floating P&L vertical height by 10% */
+.trade-screen .trade-floating-total { transform: scaleX(0.833333) scaleY(0.99) !important; transform-origin: center center !important; }
+
+/* HISTORY POSITION ROWS - MATCH APPROVED TRADE SCREEN */
+.history-screen .history-position-instrument {
+  gap: 0 !important;
+}
+
+.history-screen .history-position-instrument strong,
+.history-screen .history-position-instrument span {
+  display: inline-block !important;
+  font-size: 16.8px !important;
+  transform: scaleX(0.833333) !important;
+  transform-origin: left center !important;
+}
+
+.history-screen .history-position-instrument strong {
+  color: #111 !important;
+  font-weight: 600 !important;
+}
+
+.history-screen .history-buy {
+  color: #1683f8 !important;
+  font-weight: 600 !important;
+}
+
+.history-screen .history-sell {
+  color: #e53935 !important;
+  font-weight: 600 !important;
+}
+
+.history-screen .history-position-profit {
+  font-size: 21.168px !important;
+  font-weight: 600 !important;
+  transform: scaleX(0.833333) !important;
+  transform-origin: right center !important;
+}
+
+.history-screen .history-position-profit.price-up {
+  color: #1683f8 !important;
+}
+
+.history-screen .history-position-profit.price-down {
+  color: #e53935 !important;
+}
+
+.history-screen .history-position-prices {
+  display: inline-block !important;
+  font-size: 14.4px !important;
+  font-weight: 500 !important;
+  color: #666666 !important;
+  transform: scaleX(0.833333) !important;
+  transform-origin: left center !important;
+}
+
+.history-screen .history-price-arrow-svg {
+  display: inline-block !important;
+  vertical-align: middle !important;
+  margin-left: 3px !important;
+  margin-right: 3px !important;
+  color: inherit !important;
+}
+
+/* RESTORE POSITIONS HEADING WITHIN SCREEN WIDTH */
+.trade-screen .trade-section-heading {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  padding-left: 17.6px !important;
+  padding-right: 17.6px !important;
+}
+
+
+/* HISTORY: align closed trades and account rows */
+.history-screen .history-position-row {
+  padding-left: 12px !important;
+}
+
+.history-screen .history-account-summary {
+  padding-left: 12px !important;
+}
+
+.history-screen .history-price-arrow-svg {
+  display: inline-block !important;
+  vertical-align: middle !important;
+  color: #777 !important;
+}
+
+
+/* HISTORY: reduce spacing between closed trades by 50% */
+.history-screen .history-position-row {
+  min-height: 40.5px !important;
+  padding-top: 5.5px !important;
+  padding-bottom: 4.5px !important;
+}
+
+.history-screen .history-position-second-line {
+  margin-top: 1.5px !important;
+}
+
+
+/* HISTORY: symbol spacing and closed-trade P&L */
+.history-screen .history-position-instrument {
+  gap: 0 !important;
+}
+
+.history-screen .history-position-profit {
+  font-size: 16.9344px !important;
+}
+
+
+/* HISTORY: reduce visible symbol-to-lot spacing */
+.history-screen .history-position-instrument span {
+  margin-left: -2.5px !important;
+}
+
+
+/* HISTORY: reduce visible gap between symbol and lot size */
+.history-screen .history-position-instrument span {
+  margin-left: -9.6px !important;
+}
+
+
+/* HISTORY: reduce symbol and lot-size thickness */
+.history-screen .history-position-instrument strong {
+  font-weight: 480 !important;
+}
+
+.history-screen .history-position-instrument span {
+  font-weight: 400 !important;
+}
+
+
+/* HISTORY: slightly increase symbol and lot-size thickness */
+.history-screen .history-position-instrument strong {
+  font-weight: 530 !important;
+}
+
+.history-screen .history-position-instrument span {
+  font-weight: 440 !important;
+}
+
+
+/* HISTORY: match symbol and lot-size thickness */
+.history-screen .history-position-instrument strong {
+  font-weight: 530 !important;
+}
+
+.history-screen .history-position-instrument span {
+  font-weight: 440 !important;
+}
+
+
+/* HISTORY: equal visual thickness for symbol and lot size */
+.history-screen .history-position-instrument strong,
+.history-screen .history-position-instrument span {
+  font-weight: 530 !important;
+  -webkit-text-stroke: 0.1px currentColor !important;
+}
+
+
+/* HISTORY: slightly reduce symbol and lot-size thickness */
+.history-screen .history-position-instrument strong,
+.history-screen .history-position-instrument span {
+  font-weight: 500 !important;
+  -webkit-text-stroke: 0.05px currentColor !important;
+}
+
+
+/* HISTORY: tiny thickness increase */
+.history-screen .history-position-instrument strong, .history-screen .history-position-instrument span { font-weight: 510 !important; -webkit-text-stroke: 0.06px currentColor !important; }
+
+/* HISTORY: enlarge account summary and separate it from closed trades */
+.history-screen .history-account-summary { border-top: 1px solid #d9d9d9 !important; padding-top: 8px !important; }
+.history-screen .history-account-row, .history-screen .history-account-row strong { font-size: 15.36px !important; line-height: 1.2 !important; }
+
+
+/* HISTORY: increase account summary row spacing by 20% */
+.history-screen .history-account-row { min-height: 19.2px !important; height: 19.2px !important; }
+
+/* SETTINGS: increase all content and spacing by 10% */
+.mt5-settings-screen { zoom: 0.66 !important; }
+
+/* SETTINGS: second 10% size increase */
+.mt5-settings-screen { zoom: 0.726 !important; }
+
+/* SETTINGS: reduce heading bar height by 50% */
+.mt5-settings-screen .mt5-settings-header { height: 31px !important; }
+
+/* MT5-style chart workspace boundaries and price-scale interaction */
+.chart-top-controls {
+  border-bottom: 1px solid #dedede;
+}
+
+.chart-area {
+  border-left: 1px solid #dedede;
+}
+
+.chart-price-scale {
+  right: 0;
+  width: 48px;
+  box-sizing: border-box;
+  padding: 0 5px 0 7px;
+  border-left: 1px solid #dedede;
+  background: #fff;
+  touch-action: none;
+  cursor: ns-resize;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.chart-price-scale span {
+  white-space: nowrap;
+}
+
+.chart-time-labels {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: space-between;
+  padding: 5px 48px 9px 5px;
+  color: #999;
+  font-size: 10px;
+  background: #fff;
+}
+
+/* Border around the candlestick plotting window */
+.candlestick-chart {
+  display: block;
+  box-sizing: border-box;
+  border: 1px solid #dedede;
+}
+
+/* Chart navigation and final border layout */
+.chart-top-controls {
+  border-bottom: 0;
+}
+
+.chart-area {
+  border-left: 0 !important;
+  border-top: 1px solid #dedede;
+  border-bottom: 1px solid #dedede;
+}
+
+.candlestick-chart {
+  border: 0 !important;
+  touch-action: none;
+  cursor: grab;
+}
+
+.candlestick-chart:active {
+  cursor: grabbing;
+}
+
+.chart-time-labels {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: space-between;
+  padding: 5px 48px 9px 5px;
+  color: #999;
+  font-size: 10px;
+  background: #fff;
+}
+
+.chart-price-scale {
+  touch-action: none;
+}
+
+/* Final chart boundary: open left, closed right */
+.chart-area {
+  border-top: 1px solid #dedede !important;
+  border-bottom: 1px solid #dedede !important;
+  border-left: 0 !important;
+  border-right: 1px solid #dedede !important;
+  box-sizing: border-box;
+}
+
+.chart-price-scale {
+  border-left: 0 !important;
+}
+
+/* Restore previous chart border arrangement */
+.chart-area {
+  border-right: 0 !important;
+}
+
+.chart-price-scale {
+  border-left: 1px solid #dedede !important;
+}
+
+/* Enclose the candlestick area, keeping price scale outside */
+.chart-area {
+  border: 0 !important;
+  position: relative;
+}
+
+.candlestick-chart {
+  border: 0 !important;
+}
+
+.chart-area::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 48px;
+  border-top: 1px solid #dedede;
+  border-bottom: 1px solid #dedede;
+  border-right: 1px solid #dedede;
+  pointer-events: none;
+  box-sizing: border-box;
+}
+
+.chart-price-scale {
+  border-left: 0 !important;
+}
+
+
+/* Dynamic MT5-style price labels aligned with chart grid */
+.chart-price-scale {
+  top: 8px;
+  height: calc(100% - 20px);
+  display: block;
+}
+
+.chart-price-scale span {
+  position: absolute;
+  right: 5px;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  line-height: 1;
+}
+
+/* SYNCHRONIZED CHART TIME AXIS */
+.chart-time-labels {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: space-between;
+  padding: 5px 48px 9px 5px;
+  color: #999;
+  font-size: 10px;
+  background: #fff;
+}
+
+.chart-time-labels span {
+  position: absolute;
+  top: 5px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-time-labels .time-label-first {
+  transform: translateX(0);
+}
+
+.chart-time-labels .time-label-middle {
+  transform: translateX(-50%);
+}
+
+.chart-time-labels .time-label-last {
+  transform: translateX(-100%);
+}
+
+.chart-time-grid-line {
+  stroke: #e3e3e3;
+  stroke-width: 0.8;
+  stroke-dasharray: 2 4;
+  pointer-events: none;
+}
+
+/* Chart workspace frame */
+.chart-area {
+  border: 0 !important;
+  position: relative;
+}
+
+.candlestick-chart {
+  border: 0 !important;
+}
+
+.chart-area::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 48px;
+  border-top: 1px solid #dedede;
+  border-bottom: 1px solid #dedede;
+  border-right: 1px solid #dedede;
+  pointer-events: none;
+  box-sizing: border-box;
+}
+
+.chart-price-scale {
+  border-left: 0 !important;
+}
+
+
+
+/* TRADE SCREEN ONLY - Reduce open-position text sizes by 20% */
+.trade-screen .trade-position-title,
+.trade-screen .trade-position-title strong {
+  font-size: 13.44px !important;
+}
+
+.trade-screen .trade-position-title b {
+  font-size: 13.44px !important;
+}
+
+.trade-screen .trade-position-prices {
+  font-size: 11.52px !important;
+}
+
+.trade-screen .trade-position-profit {
+  font-size: 16.9344px !important;
+}
+
+
+/* TRADE SCREEN ONLY - Increase position text sizes by 5% */
+.trade-screen .trade-position-title,
+.trade-screen .trade-position-title strong,
+.trade-screen .trade-position-title b {
+  font-size: 14.112px !important;
+}
+
+.trade-screen .trade-position-prices {
+  font-size: 12.096px !important;
+}
+
+.trade-screen .trade-position-profit {
+  font-size: 17.78112px !important;
+}
+
+
+/* TRADE SCREEN - Reduce blank space above top controls */
+.trade-screen .trade-account-header {
+  min-height: 61px !important;
+}
+
+
+/* TRADE SCREEN - Reduce remaining top header space by another 50% */
+.trade-screen .trade-account-header {
+  min-height: 30.5px !important;
+}
+
+
+/* TRADE SCREEN - Reduce remaining top header space by another 50% */
+.trade-screen .trade-account-header {
+  min-height: 15.25px !important;
+}
+
+
+/* TRADE SCREEN - Reduce remaining top header space by another 50% */
+.trade-screen .trade-account-header {
+  min-height: 15.25px !important;
+}
+
+
+/* Extend Trade menu shades into the iPhone status-bar safe area */
+.balance-menu-backdrop,
+.trade-bulk-menu-backdrop {
+  top: calc(-1 * env(safe-area-inset-top)) !important;
+  height: calc(100% + env(safe-area-inset-top)) !important;
+  bottom: auto !important;
+}
+
